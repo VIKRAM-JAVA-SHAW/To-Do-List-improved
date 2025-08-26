@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Todos At One Page</title>
+    <style>
+        .container{
+            margin: 40px auto;
+            background-color: rgb(98, 23, 23);
+            height: 150px;
+            width: 600px;
+            border-radius: 10px;
+            color: wheat;
+            font-weight: bold;
+            font-size: 20px;
+        }
+        #task{
+            width: 500px;
+            height: 33px;
+            border: none;
+            border-radius: 50px;
+            margin: 0px 13px;
+        }
+        .todos{
+            height: 400px;
+            width: 600px;
+            margin: auto;
+            overflow-y: scroll;
+        }
+        .box{
+            width: 600px;
+            height: 100px;
+            background-color: red;
+            border-radius: 10px;
+            display: grid;
+            grid-template-rows: repeat(1,1fr);
+            grid-template-columns: repeat(4,1fr);
+            margin: 12px 0px;
+            transition-timing-function: ease-in-out;
+            transition-duration: 1s;
+            transition-delay: 0ms;
+        }
+         .box:hover{
+            background-color: black;
+        }
+        .box div{
+            grid-column-start: 2;
+            grid-column-end: 4;
+           
+        }
+        .msg::before{
+            position: absolute;
+            content:"";
+            width: 240px;
+            height: 10px;
+            background-color: rgb(172, 197, 15);
+            bottom: 0px;
+            animation: vikram 3s ease-in-out 0ms 1 forwards;
+        }
+        .msg{
+            position: relative;
+            animation: anime 3s ease-in-out 0ms 1 forwards ;
+        }
+        @keyframes vikram {
+            form{
+
+            }
+            to{
+                width: 0px;
+                display: none;
+            }
+        }
+        @keyframes anime {
+            from{
+
+            }
+            to{
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body style="background-image: url(https://images5.alphacoders.com/403/thumb-1920-403880.jpg); position: relative;">
+    <div class="container">
+           <p style="margin: 0px 80px;"><b>Task Manager!</b> Add All Your Tasks At One Page</p>
+           <p style="margin: 10px 10px;">Add a Todo:-</p>
+           <form action="/" method="POST" id="for">
+             {% csrf_token %}
+            <input type="text" name="task" placeholder="Tasks!!" id="task">
+            <button type="submit" style="width: 60px; color: white; height: 50px; background-color: rgb(33, 71, 224);
+            font-weight: bolder; border-radius: 20px;">SAVE</button>
+           </form>
+           <input type="checkbox" name="check">
+            <label for="check">Show Finished</label>
+    </div>
+    <div class="todos">
+        {% for i in obj %}
+        <div class="box">
+            <form action="/" method="POST">
+             <input type="checkbox" class="check" name="check">
+             <button type="submit" style="display: none;"></button>
+            </form>
+            <div style="color: blanchedalmond; font-weight: bolder; overflow-y: scroll;" class="tas">{{i.work}}</div>
+            <form action="done" method="POST" style="margin: auto;">
+                {% csrf_token %}
+                <input type="text" name="hidden" value="{{i.k}}" style="display:none;">
+                <button type="submit" style="color: white; background-color: rgb(131, 36, 36); font-weight: bolder;" class="edit">EDIT</button>
+                <button type="submit" style="color: white; background-color: rgb(131, 36, 36); font-weight: bolder;" class="delete">🗑️DELETE</button>
+                        <button class="test" style="display: none;">delete</button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="con" style="width:240px; position: absolute; top: 0px;">
+    <div class="msg" style="color: white; height: 50px; width: 240px; background-color: rgb(233, 11, 22); margin: 10px 0px; display: none;">
+        ✅ A New Task Has Been Added!!
+    </div>
+    </div>
+    <script>
+        let check=document.getElementsByTagName("input")[2]
+        check.checked=true;
+        check.addEventListener("click",()=>{
+              window.location="/"
+        })
+        let deletes=document.getElementsByClassName("delete");
+let tests=document.getElementsByClassName("test");
+let edits=document.getElementsByClassName("edit");
+for(let i=0;i<deletes.length;i++){
+    deletes[i].addEventListener("click",async (e)=>{
+        if(tests.length==1){
+            e.preventDefault();
+            let data2=e.target.closest("form");
+            let data3=new FormData(data2);
+            let response2=await fetch(data2.action,{
+                method:"POST",
+                body:data3
+            })
+            tests[0].click();
+        }
+        e.preventDefault();
+            let data2=e.target.closest("form");
+            let data3=new FormData(data2);
+            let response2=await fetch(data2.action,{
+                method:"POST",
+                body:data3
+            })
+        tests[i].click();
+    });
+
+    tests[i].addEventListener("click",(e)=>{
+        e.target.closest(".box").remove();
+    });
+}
+
+for(let i=0;i<edits.length;i++){
+    edits[i].addEventListener("click",async (e)=>{
+        if(tests.length==1){
+            console.log(document.getElementsByClassName("tas")[0].innerText);
+            document.getElementById("task").value=document.getElementsByClassName("tas")[0].innerText
+            e.preventDefault();
+            let data2=e.target.closest("form");
+            let data3=new FormData(data2);
+            let response2=await fetch(data2.action,{
+                method:"POST",
+                body:data3
+            })
+            tests[0].click();
+        }
+        console.log(document.getElementsByClassName("tas")[i].innerText);
+            document.getElementById("task").value=document.getElementsByClassName("tas")[0].innerText
+        e.preventDefault();
+            let data2=e.target.closest("form");
+            let data3=new FormData(data2);
+            let response2=await fetch(data2.action,{
+                method:"POST",
+                body:data3
+            })
+        tests[i].click();
+    });
+
+    tests[i].addEventListener("click",(e)=>{
+        e.target.closest(".box").remove();
+    });
+}
+
+        let m=document.getElementsByClassName("msg")[0]
+        let parent=document.getElementsByClassName("con")[0]
+        document.getElementsByTagName("button")[0].addEventListener("click",()=>{
+            let o=m.cloneNode(true)
+            o.style.display=`block`;
+            parent.append(o)
+        })
+        
+        let k=document.getElementsByClassName("check")
+        for (let i=0;i<(k.length);i++)
+    {
+        k[i].checked=true;
+        document.getElementsByClassName("tas")[i].style.textDecoration=`line-through`;
+        
+    }
+    let fo=document.getElementById("for");
+        fo.addEventListener("submit",async(e)=>{
+            e.preventDefault();
+            let form=e.target;
+            let data=new FormData(form)
+            let response=await fetch(form.action,{
+                method:"POST",
+                body:data,
+            })
+            let j=await response.json();
+            let q=document.createElement("div")
+            q.classList.add("box");
+            q.innerHTML=` <form action="/donee" method="POST">
+                {% csrf_token %}
+             <input type="checkbox" class="check" name="check">
+             <input type="text" value="${j.todo}" name="main" style="display:none;">
+             <input type="number" name="idss" value=${j.id} style="display: none;">
+             <button type="submit" style="display: none;"></button>
+            </form>
+            <div style="color: blanchedalmond; font-weight: bolder; overflow-y: scroll;" class="tas">${j.todo}</div>
+            <form action="delete" method="POST" style="margin: auto;">
+                {% csrf_token %}
+                 <input type="text" name="hidden" value="${j.id}" style="display:none;">
+                <button type="submit" style="color: white; background-color: rgb(131, 36, 36); font-weight: bolder;" class="edit2">EDIT</button>
+                <button type="submit" style="color: white; background-color: rgb(131, 36, 36); font-weight: bolder;" class="delete2">🗑️DELETE</button>
+            </form>
+            `
+            q.getElementsByTagName("form")[0].addEventListener("submit",async(e)=>{
+                e.preventDefault();
+                let form=e.target;
+                let data=new FormData(form);
+                let response=await fetch(form.action,{
+                    method:"POST",
+                    body:data
+                })
+            })
+            q.getElementsByClassName("check")[0].addEventListener("click",()=>{
+                 q.getElementsByTagName("button")[0].click()
+                if(q.getElementsByClassName("check")[0].checked){
+                    q.getElementsByClassName("tas")[0].style.textDecoration=`line-through`;
+                }
+                else
+                {
+                    q.getElementsByClassName("tas")[0].style.textDecoration=`none`;
+                }
+            })
+            let form2=q.getElementsByTagName("form")[1];
+        form2.addEventListener("submit",async(e)=>{
+            e.preventDefault();
+            let data2=e.target;
+            let data3=new FormData(data2);
+            let response2=await fetch(data2.action,{
+                method:"POST",
+                body:data3
+            })
+        })
+            q.getElementsByClassName("delete2")[0].addEventListener("click",async(e)=>{
+               e.preventDefault();
+            let data2=e.target.closest("form");
+            let data3=new FormData(data2);
+            let response2=await fetch(data2.action,{
+                method:"POST",
+                body:data3
+            })
+                e.target.closest(".box").remove();
+            })
+            q.getElementsByClassName("edit2")[0].addEventListener("click",async(e)=>{
+                console.log(q.getElementsByTagName("div")[0]);
+                document.getElementById("task").value=q.getElementsByTagName("div")[0].innerHTML;
+                e.preventDefault();
+            let data2=e.target.closest("form");
+            let data3=new FormData(data2);
+            let response2=await fetch(data2.action,{
+                method:"POST",
+                body:data3
+            })
+                e.target.closest(".box").remove();
+            })
+          document.getElementsByClassName("todos")[0].append(q);
+          document.getElementsByTagName("input")[1].value="";
+        })
+        // let n=document.getElementsByTagName("button")[2]
+        // n.addEventListener("click",()=>{
+        //     document.getElementsByTagName("input")[0].value=document.getElementById("tas").innerHTML;
+        // })
+        
+    </script>
+</body>
+</html>
